@@ -1,0 +1,19 @@
+{
+  "cached_sources": true,
+  "command": "bash reproduce.sh --cache <verified-cache> --check-only --search",
+  "identical_files_sha256": {
+    "learned/search_a.json": "032976c99eb50b5f4885d8a2d54796a83861cfd8adf1daa84ef57e92829e5747",
+    "learned/search_b.json": "4e3862daabca1bdc3875b8757e36630ca3dd17350a831788061e5b6bd3034409",
+    "learned/vad_a.py": "63ebbfe78f5b283b71eaa47fbe407f102e3f32c1b3dc40a8bde46d3e66d5040b",
+    "learned/vad_b.py": "0a62662590700bb869ac5171dd1edf515aab30a85d9469ac4afee22f72ca0470",
+    "manifest.json": "df8b04f062289a02c0a9ca9a6c987c9f34a85a4cc4ca4db22fa08a8d1c0b2325",
+    "manifest.sha256": "981713bae11f37dce18d28d1083bedd2b8aa852a8985935d0d80ca453465f76c",
+    "train.sha256": "f180862d2a8f80d1340dbbc91a3346f74846e2df2dcae52d32eb71655e897569",
+    "val.sha256": "cb905686a7c263a2bb107d8da2e36129dc0ca99a60b6204da2dbb9aac6d1b4ef"
+  },
+  "independent_python": "Python 3.11.14",
+  "original_python": "3.11.9",
+  "search_finished_utc": "2026-12-30T08:42:35.935602+00:00",
+  "search_started_utc": "2026-12-30T08:41:10.586939+00:00",
+  "second_run_accessed_holdout": false
+}
