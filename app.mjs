@@ -364,4 +364,8 @@ document.addEventListener("keydown",e=>{
 window.addEventListener("pagehide",()=>{cancel();player.pause();});
 new ResizeObserver(repaint).observe($("studio"));
 renderLocale();
-choose("wind");
+// Only allow built-in demonstrations as link targets. Never put local file details in a URL.
+const initialScene=["wind","steps","saw"].includes(query.get("scene"))?query.get("scene"):"wind";
+if(initialScene==="saw" && ["20","15","10","5","0","only"].includes(query.get("snr")))
+  $("snr").value=query.get("snr");
+choose(initialScene);
