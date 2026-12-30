@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Hear and compare two tiny voice activity detectors, WebRTC, and Silero. Three labeled recordings or your own audio, processed in your browser.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self'; connect-src 'self'; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tiny VAD · Listening room</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="wind" viewBox="0 0 24 24"><path d="M2 8h10a3 3 0 10-3-3M3 12h16a3 3 0 10-3-3M2 16h10a3 3 0 11-3 3"/></symbol>
+  <symbol id="steps" viewBox="0 0 24 24"><path d="M5 15c-.7-2.8-2.1-6.3.8-8.1C8.9 5 10 9.5 10 12l-.3 2.5zM5.8 18l4-.3.1 1c.2 2.8-3.8 3-4 0zM14.2 10C14 8 13.8 2 17.5 2 21 2 20.4 7 19 10.8zM14 13l4 .7-.3 1c-.5 2.7-4.3 2.4-3.8-.7z"/></symbol>
+  <symbol id="saw" viewBox="0 0 24 24"><path d="M2 14h9v6H2zM4 14v-3q0-2 2-2h3l2 5m-1-2 8-8a2.4 2.4 0 013.5 3.3L11 18M5 17h2"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></symbol>
+  <symbol id="upRight" viewBox="0 0 24 24"><path d="M5 19L19 5M6 5h13v13"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/></symbol>
+  <symbol id="replay" viewBox="0 0 24 24"><path d="M5 5v14M20 5L9 12l11 7z"/></symbol>
+</svg>
+<header>
+  <nav class="wrap" aria-label="Tiny VAD">
+    <a class="brand" href="https://github.com/LIHUA919/tiny-vad-hl"><img src="mark.svg" width="34" height="34" alt="">Tiny VAD</a>
+    <span class="version">v0.1.0</span>
+    <span class="spacer"></span>
+    <button id="language" type="button" lang="zh-CN">中文</button>
+    <a class="ext" href="https://github.com/LIHUA919/tiny-vad-hl" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon"><use href="#upRight"/></svg></a>
+  </nav>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1 data-i="title">Hear what each detector keeps.</h1>
+      <p data-i="sub">Compare two tiny detectors with WebRTC and Silero, one 30 ms frame at a time.</p>
+    </div>
+    <span class="privacy"><svg class="icon"><use href="#lock"/></svg><span data-i="privacy">Your audio stays on this device</span></span>
+  </div>
+  <section class="choices" id="choices" aria-label="Audio">
+    <button type="button" class="scene" data-scene="wind" aria-pressed="true">
+      <svg class="icon"><use href="#wind"/></svg><span><strong data-i="wind">Short phrases</strong><small data-i="windSub">Wind · 4.80 s</small></span>
+    </button>
+    <button type="button" class="scene" data-scene="steps" aria-pressed="false">
+      <svg class="icon"><use href="#steps"/></svg><span><strong data-i="steps">Footsteps</strong><small data-i="stepsSub">No speech · 5.43 s</small></span>
+    </button>
+    <button type="button" class="scene" data-scene="saw" aria-pressed="false">
+      <svg class="icon"><use href="#saw"/></svg><span><strong data-i="saw">Chainsaw</strong><small data-i="sawSub">Adjust noise · 9.90 s</small></span>
+    </button>
+    <button type="button" id="pick" class="scene file" aria-pressed="false">
+      <svg class="icon"><use href="#file"/></svg><span><strong data-i="file">Try your audio</strong><small data-i="fileSub">Choose or drop a file</small></span>
+    </button>
+    <input type="file" id="audioFile" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.aac,.webm" hidden>
+  </section>
+  <div class="status" id="status" aria-live="polite" hidden><span id="message"></span><button type="button" id="cancel" data-i="cancel">Cancel</button></div>
+  <div id="alert" role="alert" hidden></div>
+  <section id="deck" class="deck" aria-label="Playback" aria-busy="true">
+    <div class="transport">
+      <button type="button" id="play" class="play" disabled aria-label="Play">
+        <svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><path id="playShape" fill="currentColor" d="M7 4L21 12 7 20Z"/></svg>
+      </button>
+      <div class="current">
+        <div id="now" dir="auto"></div>
+        <div class="time"><button type="button" id="rewind" aria-label="Restart"><svg class="icon"><use href="#replay"/></svg></button><span id="elapsed">0:00.00</span><span class="muted">/</span><span class="muted" id="duration">0:00.00</span></div>
+      </div>
+      <div class="controls">
+        <label id="snrWrap" hidden><span data-i="snr">SNR</span><select id="snr" aria-label="SNR">
+          <option value="20" data-i="originalSNR">20 dB · Original</option>
+          <option value="15">15 dB</option><option value="10">10 dB</option>
+          <option value="5">5 dB</option><option value="0">0 dB</option>
+          <option value="only" data-i="noiseOnly">Noise only</option>
+        </select></label>
+        <label><span data-i="listen">Listen to</span><select id="listen" disabled>
+          <option value="mix" data-i="mix">Full recording</option>
+          <option value="A" data-i="listenA">A · Speech only</option>
+          <option value="B" data-i="listenB">B · Speech only</option>
+          <option value="WebRTC" data-i="listenWeb">WebRTC · Speech only</option>
+          <option value="Silero" data-i="listenSil">Silero · Speech only</option>
+        </select></label>
+      </div>
+    </div>
+    <div id="studio">
+      <div class="headerRow">
+        <span data-i="seconds">Time (s)</span><div id="ticks" class="ticks"></div>
+        <span class="number" id="leftTitle"></span><span class="number" id="rightTitle"></span>
+      </div>
+      <div class="bands">
+        <div class="lane wave">
+          <span data-i="mixShort">Input</span>
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <span class="details" id="format">16 kHz · mono</span>
+        </div>
+        <div class="lane ref" id="refRow">
+          <span data-i="ref">Reference</span><canvas id="refLane" role="img"></canvas>
+          <span id="refTotal" class="details"></span>
+        </div>
+        <div id="lanes"></div>
+        <div id="seekZone">
+          <div id="needle"></div>
+          <input type="range" min="0" max="1" step="0.001" value="0" id="seek" aria-label="Seek">
+        </div>
+      </div>
+    </div>
+    <div id="legend" class="legend">
+      <span class="key refKey" data-i="ref">Reference</span>
+      <span class="key hitKey" id="correct" data-i="hit">Speech detected</span>
+      <span class="key falseKey" data-i="fp">False alarm</span>
+      <span class="key missKey" data-i="fn">Missed speech</span>
+      <span class="key offKey" id="quiet" data-i="quiet">Background rejected</span>
+    </div>
+    <div class="deckBottom">
+      <span id="inspector" class="readout"></span>
+      <div class="actions">
+        <button id="saveWav" disabled type="button"><svg class="icon"><use href="#down"/></svg><span data-i="save">Audio</span> WAV</button>
+        <button id="saveCsv" disabled type="button"><svg class="icon"><use href="#down"/></svg><span data-i="frames">Frames</span> CSV</button>
+      </div>
+    </div>
+  </section>
+  <div class="context"><p id="hint"></p><button id="clearFile" class="textButton" type="button" data-i="clear" hidden>Clear audio</button></div>
+  <noscript>JavaScript is required for the interactive player.</noscript>
+  <section class="explain">
+    <div>
+      <h2 data-i="notes">Reading the tracks</h2>
+      <p data-i="read">Each detector keeps or mutes entire time intervals. Background noise inside a kept interval remains audible.</p>
+      <p data-i="gate">Click any track name to audition it. Click the timeline to seek. The audio export follows the listening selection.</p>
+    </div>
+    <div>
+      <h2 data-i="localHead">Your own recording</h2>
+      <p data-i="local">Choose a browser-readable file up to 64 MiB and 10 minutes. It is decoded and analyzed locally, with no upload or storage.</p>
+      <p data-i="truth">Personal audio has no reference labels. The timeline reports speech time and share, with an optional local Silero comparison.</p>
+    </div>
+  </section>
+  <details id="sources">
+    <summary data-i="sources">Recording credits, methods and limits</summary>
+    <div class="credits">
+      <p data-i="details"></p>
+      <p data-i="limits"></p>
+      <p><a href="https://www.openslr.org/12">LibriSpeech dev-clean</a> · V. Panayotov et al. · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>
+        2277-149897-0008 · <i>Sister Carrie</i>, zinniz. 6241-61943-0018 · <i>Journey to the Centre of the Earth</i>, badey.
+        <a href="https://github.com/Tom-Brenner/librispeech-vctk-phone-alignments">Word timings · Tom Brenner</a>.</p>
+      <p><a href="https://github.com/karolpiczak/ESC-50/blob/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/LICENSE">ESC-50 · K. J. Piczak</a> ·
+        <a href="https://creativecommons.org/licenses/by-nc/3.0/">CC BY-NC 3.0</a> · ESC-10 subset <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.<br>
+        Wind · <a href="https://freesound.org/people/klangfabrik/sounds/117504/">klangfabrik 117504</a>, <a href="https://freesound.org/people/Bosk1/sounds/217186/">Bosk1 217186</a>.<br>
+        Footsteps · <a href="https://freesound.org/people/soundmary/sounds/194979/">soundmary 194979</a>, <a href="https://freesound.org/people/sinatra314/sounds/209473/">sinatra314 209473</a>, <a href="https://freesound.org/people/Ryding/sounds/94342/">Ryding 94342</a>.<br>
+        Chainsaw · <a href="https://freesound.org/people/Kyster/sounds/118657/">Kyster 118657</a>, <a href="https://freesound.org/people/Kyster/sounds/118658/">118658</a>, <a href="https://freesound.org/people/BoilingSand/sounds/50668/">BoilingSand 50668</a>.
+        Clips are trimmed, resampled, crossfaded and mixed for this noncommercial demo.</p>
+      <p>Browser ports of Tiny VAD A and B · <a href="vendor/WebRTC-LICENSE.txt">WebRTC</a> ·
+        <a href="vendor/Silero-LICENSE.txt">Silero VAD</a> · <a href="vendor/ORT-LICENSE.txt">ONNX Runtime</a> · <a href="vendor/ThirdPartyNotices.txt">Third-party notices</a></p>
+    </div>
+  </details>
+  <footer>
+    <span data-i="status">Experimental · validation clips only</span>
+    <a href="https://github.com/LIHUA919/tiny-vad-hl/blob/main/ERRATA.md" data-i="errata">Known issues</a>
+    <a href="https://github.com/LIHUA919/tiny-vad-hl/blob/main/METHODS.md" data-i="methods">Methods</a>
+    <a href="https://github.com/LIHUA919/tiny-vad-hl/tree/main/demo" class="ext"><span data-i="code">Source</span><svg class="icon"><use href="#upRight"/></svg></a>
+  </footer>
+</main>
+<div id="drop" hidden><div data-i="drop">Drop audio here to analyze it locally</div></div>
+</body>
+</html>
