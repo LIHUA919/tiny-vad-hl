@@ -2,3 +2,7 @@
 *.npz binary
 *.onnx binary
 *.zip binary
+*.wav binary
+*.wasm binary
+*.gif binary
+*.png binary

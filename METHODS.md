@@ -10,7 +10,7 @@ The task is frame-level voice activity in synthetic mixes of real audiobook reco
 
 ## Public inputs
 
-The dataset download totals 485,255,709 bytes. The pinned CPU baseline adds 2,204,103 bytes. [The source index](sources.sha256) covers all 335 files. The distribution contains scripts and receipts. Audio and the Silero model are fetched directly from their respective providers.
+The dataset download totals 485,255,709 bytes. The pinned CPU baseline adds 2,204,103 bytes. [The source index](sources.sha256) covers all 335 files. The v0.1.0 archive contains scripts and receipts. The benchmark fetches audio and the Silero model directly from their respective providers. The separate [listening room](demo/README.md) uses [three credited validation excerpts](demo/audio/README.md) and supplemental listening remixes. No demo outputs enter the recorded results.
 
 | Source | Role | Terms and attribution |
 |---|---|---|

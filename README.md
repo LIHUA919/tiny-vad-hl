@@ -1,6 +1,14 @@
 # Tiny VAD
 
-Two streaming voice activity detectors under 500 bytes each, for **16 kHz mono PCM in 30 ms frames**. The source is the model. The search mutates signal-processing rules and constants without neural training or backpropagation.
+Two streaming voice activity detectors in **497 bytes of Python** and **434 bytes of Python + NumPy**. They process 16 kHz mono PCM in 30 ms frames. The source is the model. The search mutates signal-processing rules and constants without neural training or backpropagation.
+
+**[▶ Try the listening room](https://lihua919.github.io/tiny-vad-hl/?lang=en)**　·　[中文试听](https://lihua919.github.io/tiny-vad-hl/?lang=zh)　·　[Browser source](demo/README.md)
+
+[![Animated timeline of the 0 dB chainsaw remix with reference speech, false alarms and missed speech. Open this example in the listening room.](demo/preview.gif)](https://lihua919.github.io/tiny-vad-hl/?scene=saw&snr=0)
+
+Switch between the full recording and the intervals kept by each detector. Try [short phrases in wind](https://lihua919.github.io/tiny-vad-hl/?scene=wind), [footsteps with no speech](https://lihua919.github.io/tiny-vad-hl/?scene=steps), or [a chainsaw at five noise levels](https://lihua919.github.io/tiny-vad-hl/?scene=saw). The preview above uses a validation remix.
+
+**Try your own recording.** Choose or drop a browser-readable file. The page processes it locally and can export the selected track as WAV or frame decisions as CSV. Silero loads on demand. Without reference labels, the player shows detected speech time and share. [How it works](demo/README.md#local-recordings)
 
 | Detector | Source size | Runtime | History |
 |---|---:|---|---:|
@@ -176,4 +184,4 @@ def vad(x,s):
 
 ## License
 
-[MIT](LICENSE) covers the original source code and associated documentation. Datasets, alignments, dependencies and baseline models retain their own terms. No recordings or pretrained models are bundled. ESC-50 and several music tracks carry noncommercial restrictions. See [public inputs and attribution](METHODS.md#public-inputs).
+[MIT](LICENSE) covers the original source code and associated documentation. Datasets, alignments, dependencies and baseline models retain their own terms. The [v0.1.0 benchmark archive](https://github.com/LIHUA919/tiny-vad-hl/releases/tag/v0.1.0) contains no audio or pretrained model. The current branch includes [credited demonstration clips](demo/audio/README.md). ESC-50 and several music tracks carry noncommercial restrictions. See [public inputs and attribution](METHODS.md#public-inputs).
